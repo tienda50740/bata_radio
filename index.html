@@ -13,8 +13,12 @@
   --red:#e31b35;--red-hover:#ff2945;--green:#22c55e;--amber:#f59e0b;--line:#2d374d;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
+html,body{
   margin:0;
+  padding:0;
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
   background:radial-gradient(circle at top right,#1f2638 0%,#0f1219 55%);
   color:var(--text);
   font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
@@ -37,10 +41,11 @@ h1{font-size:21px;margin:0;letter-spacing:.04em}
 .pill.playing .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
 .pill.ad .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
 
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;width:100%}
 .card{
   background:rgba(24,30,44,.96);border:1px solid var(--line);
-  border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.28)
+  border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.28);
+  min-width:0;max-width:100%;overflow:hidden;
 }
 .card h2{font-size:16px;margin:0 0 4px}
 .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px}
@@ -48,14 +53,14 @@ h1{font-size:21px;margin:0;letter-spacing:.04em}
 
 .now{
   background:linear-gradient(135deg,#252d42,#192030);border:1px solid #323e57;
-  border-radius:13px;padding:15px;margin:12px 0
+  border-radius:13px;padding:15px;margin:12px 0;min-width:0;max-width:100%;overflow:hidden;
 }
 .status{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   color:var(--green);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em
 }
 .status.ducked{color:var(--amber)}
-.track{font-size:17px;font-weight:700;margin:6px 0 2px;overflow-wrap:anywhere}
+.track{font-size:17px;font-weight:700;margin:6px 0 2px;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 
 /* Barra interactiva para adelantar / retroceder con ratón o dedo */
 .seek-wrap{margin-top:12px;padding:6px 0}
@@ -95,7 +100,14 @@ input[type=text],input[type=url],input[type=number],select{
   width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--line);
   background:#101521;color:var(--text);outline:none;font-size:14px
 }
-input[type=file]{width:100%;color:var(--muted);font-size:12.5px}
+input[type=file]{
+  width:100%;max-width:100%;min-width:0;color:var(--muted);font-size:12.5px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+input[type=file]::file-selector-button{
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  padding:7px 10px;border-radius:8px;margin-right:8px;font-size:12px;font-weight:600;cursor:pointer;
+}
 input[type=range].vol-bar{width:100%;accent-color:var(--red);cursor:pointer;height:28px}
 .volume-row{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:center}
 
@@ -110,7 +122,7 @@ input[type=range].vol-bar{width:100%;accent-color:var(--red);cursor:pointer;heig
 .pl-item:last-child{border-bottom:0}
 .pl-item:hover{background:#1a2234}
 .pl-item.active{background:rgba(227,27,53,.18);color:#fff;font-weight:600}
-.pl-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-item .name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .ads{display:grid;gap:10px}
 .ad{
@@ -137,7 +149,7 @@ input[type=range].vol-bar{width:100%;accent-color:var(--red);cursor:pointer;heig
 }
 .footer{color:var(--muted);font-size:11px;text-align:center;margin-top:18px}
 @media(max-width:780px){
-  .grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:minmax(0,1fr)}
   .row-2{grid-template-columns:1fr}
   .controls button{flex:1 1 auto}
   .notice{display:none}
