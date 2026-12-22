@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>BATA RADIO | Consola comercial</title>
+<style>
+:root{
+  --bg:#0f1219;--panel:#181e2c;--panel2:#21293c;--text:#f5f7fb;--muted:#9aa6bc;
+  --red:#e31b35;--red-hover:#ff2945;--green:#22c55e;--amber:#f59e0b;--line:#2d374d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:radial-gradient(circle at top right,#1f2638 0%,#0f1219 55%);
+  color:var(--text);
+  font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:44px;height:44px;border-radius:13px;background:var(--red);
+  display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 6px 20px rgba(227,27,53,.35)
+}
+h1{font-size:21px;margin:0;letter-spacing:.04em}
+.sub{color:var(--muted);font-size:11px;letter-spacing:.11em;text-transform:uppercase}
+.pill{
+  border:1px solid var(--line);background:rgba(24,30,44,.9);border-radius:999px;
+  padding:7px 14px;color:var(--muted);font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px
+}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#64748b}
+.pill.playing .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.ad .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.card{
+  background:rgba(24,30,44,.96);border:1px solid var(--line);
+  border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.28)
+}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.small{color:var(--muted);font-size:12px}
+
+.now{
+  background:linear-gradient(135deg,#252d42,#192030);border:1px solid #323e57;
+  border-radius:13px;padding:15px;margin:12px 0
+}
+.status{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  color:var(--green);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em
+}
+.status.ducked{color:var(--amber)}
+.track{font-size:17px;font-weight:700;margin:6px 0 2px;overflow-wrap:anywhere}
+
+/* Barra interactiva para adelantar / retroceder con ratón o dedo */
+.seek-wrap{margin-top:12px;padding:6px 0}
+input[type=range].seek-bar{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;
+  background:#111622;outline:none;cursor:pointer;touch-action:none;margin:0;
+}
+input[type=range].seek-bar::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--red);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+}
+input[type=range].seek-bar::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:var(--red);
+  border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+}
+input[type=range].seek-bar:disabled{opacity:.4;cursor:not-allowed}
+
+.time-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{
+  border:0;border-radius:10px;padding:11px 14px;background:var(--panel2);color:var(--text);
+  font-weight:650;font-size:13px;cursor:pointer;transition:filter .15s,transform .05s;
+  min-height:42px;touch-action:manipulation;
+}
+button:hover{filter:brightness(1.15)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--red)}
+.primary:hover{background:var(--red-hover);filter:none}
+.green{background:#15803d}
+.outline{border:1px solid var(--line);background:transparent}
+.btn-sm{padding:8px 11px;font-size:12px;min-height:36px}
+
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input[type=text],input[type=url],input[type=number],select{
+  width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--line);
+  background:#101521;color:var(--text);outline:none;font-size:14px
+}
+input[type=file]{width:100%;color:var(--muted);font-size:12.5px}
+input[type=range].vol-bar{width:100%;accent-color:var(--red);cursor:pointer;height:28px}
+.volume-row{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:center}
+
+.playlist{
+  max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;
+  background:#111622;margin-top:10px
+}
+.pl-item{
+  padding:10px 12px;font-size:13px;border-bottom:1px solid #1e2638;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+.pl-item:last-child{border-bottom:0}
+.pl-item:hover{background:#1a2234}
+.pl-item.active{background:rgba(227,27,53,.18);color:#fff;font-weight:600}
+.pl-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.ads{display:grid;gap:10px}
+.ad{
+  border:1px solid var(--line);border-radius:12px;padding:12px;background:#141a28
+}
+.ad.playing{border-color:var(--amber);box-shadow:0 0 0 1px rgba(245,158,11,.35)}
+.adhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.ad strong{font-size:13.5px}
+.tag{font-size:10px;color:#ffc5cc;background:#4c1d27;padding:3px 8px;border-radius:99px;font-weight:700}
+.ad button{width:100%;margin-top:9px}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{
+  font-size:12px;color:#e7d4a8;line-height:1.5;border-left:3px solid var(--amber);
+  padding:9px 11px;background:#262116;border-radius:0 9px 9px 0;margin-top:12px
+}
+.kbd{
+  display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--line);
+  background:#101521;font-family:monospace;font-size:11px;color:#e2e8f0
+}
+.toast{
+  margin-top:10px;padding:10px 12px;border-radius:10px;background:#101521;
+  border:1px solid var(--line);font-size:12.5px;color:#dbe4f3;min-height:38px
+}
+.footer{color:var(--muted);font-size:11px;text-align:center;margin-top:18px}
+@media(max-width:780px){
+  .grid{grid-template-columns:1fr}
+  .row-2{grid-template-columns:1fr}
+  .controls button{flex:1 1 auto}
+  .notice{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div>
+        <h1>BATA RADIO</h1>
+        <div class="sub">Consola comercial · PC y celular</div>
+      </div>
+    </div>
+    <div class="pill" id="connection"><span class="dot"></span><span id="connText">LISTA</span></div>
+  </header>
+
+  <main class="grid">
+    <!-- Música -->
+    <section class="card">
+      <h2>Música de fondo</h2>
+      <p class="hint">Carga tus archivos MP3/WAV/OGG/M4A o pega un enlace directo de audio/radio.</p>
+
+      <label for="musicFiles">1. Seleccionar pistas locales (puedes elegir varias)</label>
+      <input id="musicFiles" type="file" accept="audio/*" multiple>
+
+      <label for="streamUrl">O pega una URL directa de audio / radio (opcional)</label>
+      <div style="display:flex;gap:8px">
+        <input id="streamUrl" type="url" placeholder="https://.../musica.mp3">
+        <button id="addStreamBtn" class="outline btn-sm" style="white-space:nowrap">Cargar URL</button>
+      </div>
+
+      <div class="now">
+        <div class="status" id="statusRow">
+          <span id="state">MÚSICA DETENIDA</span>
+          <span id="duckBadge" hidden>VOLUMEN BAJADO</span>
+        </div>
+        <div class="track" id="trackName">Sin pistas cargadas</div>
+        <div class="small" id="trackCount">Carga archivos MP3 para comenzar.</div>
+
+        <!-- Barra deslizable para adelantar / retroceder -->
+        <div class="seek-wrap">
+          <input id="seekBar" class="seek-bar" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción" disabled>
+          <div class="time-row">
+            <span id="curTime">0:00</span>
+            <span id="durTime">0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" class="outline" title="Canción anterior">⏮</button>
+        <button id="rwBtn" class="outline" title="Retroceder 10 segundos">↺ 10s</button>
+        <button class="primary" id="playBtn">▶ Reproducir</button>
+        <button id="pauseBtn" class="outline">Ⅱ Pausar</button>
+        <button id="ffBtn" class="outline" title="Adelantar 10 segundos">10s ↻</button>
+        <button id="nextBtn" class="outline" title="Canción siguiente">⏭</button>
+        <button id="shuffleBtn" class="outline" title="Aleatorio">🔀 Aleatorio: OFF</button>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="musicVolume">Volumen normal de música</label>
+          <div class="volume-row">
+            <input id="musicVolume" class="vol-bar" type="range" min="0" max="100" value="70">
+            <strong id="musicVolText">70%</strong>
+          </div>
+        </div>
+        <div>
+          <label for="duckLevel">Volumen durante el anuncio</label>
+          <div class="volume-row">
+            <input id="duckLevel" class="vol-bar" type="range" min="0" max="50" value="15">
+            <strong id="duckLevelText">15%</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="playlist" id="playlistBox" hidden></div>
+    </section>
+
+    <!-- Anuncios -->
+    <section class="card">
+      <h2>Locuciones comerciales</h2>
+      <p class="hint">Sube cada anuncio en MP3 o pega un enlace directo. Al reproducirlo, la música baja suavemente y vuelve a subir sola al terminar.</p>
+
+      <div class="ads" id="ads"></div>
+
+      <div class="notice">
+        <strong>Atajos en PC:</strong> <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> lanzar anuncio · <span class="kbd">←</span>/<span class="kbd">→</span> retroceder/adelantar 10s · <span class="kbd">Esc</span> detener anuncio · <span class="kbd">Espacio</span> play/pausa.
+      </div>
+    </section>
+
+    <!-- Automatización -->
+    <section class="card">
+      <h2>Automatización en tienda</h2>
+      <p class="hint">Programa un anuncio automático cada cierto tiempo (opcional).</p>
+      <div class="row-2">
+        <div>
+          <label for="autoInterval">Repetir cada (minutos)</label>
+          <input id="autoInterval" type="number" min="1" max="180" value="20">
+        </div>
+        <div>
+          <label for="autoAdSelect">Qué anuncio reproducir</label>
+          <select id="autoAdSelect">
+            <option value="rotate">Rotar (1 → 2 → 3)</option>
+            <option value="0">Solo Anuncio 1</option>
+            <option value="1">Solo Anuncio 2</option>
+            <option value="2">Solo Anuncio 3</option>
+          </select>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="toggleAutoBtn" class="outline">⏱ Activar automático</button>
+        <span class="small" id="autoStatus" style="align-self:center">Desactivado</span>
+      </div>
+    </section>
+
+    <!-- Control general -->
+    <section class="card">
+      <h2>Control general</h2>
+      <p class="hint">Estado del sistema y parada rápida.</p>
+      <div class="controls">
+        <button id="stopAdBtn" class="outline">■ Detener anuncio</button>
+        <button id="stopAllBtn" class="outline">■ Detener todo</button>
+      </div>
+      <div class="toast" id="message" role="status" aria-live="polite">
+        Sistema listo. Carga tus MP3 de música y los anuncios para probar la atenuación automática y la barra deslizable.
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">BATA RADIO · Listo para GitHub Pages (PC y celular) · Mantén la pestaña abierta durante la jornada.</div>
+</div>
+
+<audio id="music" preload="auto"></audio>
+<audio id="commercial" preload="auto"></audio>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const music = $('music'), commercial = $('commercial');
+  const seekBar = $('seekBar');
+
+  let playlist = [];
+  let current = 0;
+  let shuffle = false;
+  let adFiles = [null, null, null];
+  let musicWasPlaying = false;
+  let targetVolume = Number(localStorage.getItem('bataVol') ?? 0.70);
+  let duckRatio = Number(localStorage.getItem('bataDuck') ?? 0.15);
+  let fadeToken = 0;
+  let activeAdIndex = -1;
+  let autoTimer = null;
+  let autoNextIndex = 0;
+  let isSeeking = false;
+
+  const adTitles = [
+    ['Anuncio 1 · Promociones', 'Ofertas, descuentos y campañas'],
+    ['Anuncio 2 · Nuevos productos', 'Calzado, zapatillas y accesorios'],
+    ['Anuncio 3 · Invitación a comprar', 'Invitación a visitar la tienda']
+  ];
+
+  // Init sliders from storage
+  $('musicVolume').value = Math.round(targetVolume * 100);
+  $('musicVolText').textContent = Math.round(targetVolume * 100) + '%';
+  $('duckLevel').value = Math.round(duckRatio * 100);
+  $('duckLevelText').textContent = Math.round(duckRatio * 100) + '%';
+  music.volume = targetVolume;
+
+  function say(t) { $('message').textContent = t; }
+  function setConn(text, mode = '') {
+    $('connText').textContent = text;
+    $('connection').className = 'pill' + (mode ? ' ' + mode : '');
+  }
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function updateSeekVisual(pct) {
+    const val = Math.max(0, Math.min(100, Number(pct) || 0));
+    seekBar.value = val;
+    seekBar.style.background = `linear-gradient(to right, var(--red) 0%, var(--red) ${val}%, #111622 ${val}%, #111622 100%)`;
+  }
+  function driveDirect(url) {
+    const trimmed = (url || '').trim();
+    if (!trimmed) return '';
+    let id = '';
+    for (const p of [/\/file\/d\/([a-zA-Z0-9_-]+)/, /[?&]id=([a-zA-Z0-9_-]+)/]) {
+      const m = trimmed.match(p);
+      if (m) { id = m[1]; break; }
+    }
+    if (/^[\w-]{20,}$/.test(trimmed)) id = trimmed;
+    return id ? `https://drive.google.com/uc?export=download&id=${id}` : trimmed;
+  }
+
+  function fadeVolume(to, durationMs = 450) {
+    const token = ++fadeToken;
+    const from = music.volume;
+    const steps = 15;
+    const stepMs = Math.max(15, durationMs / steps);
+    return new Promise(resolve => {
+      let i = 0;
+      const timer = setInterval(() => {
+        if (token !== fadeToken) { clearInterval(timer); resolve(); return; }
+        i++;
+        const next = from + (to - from) * (i / steps);
+        music.volume = Math.max(0, Math.min(1, next));
+        if (i >= steps) { clearInterval(timer); resolve(); }
+      }, stepMs);
+    });
+  }
+
+  function renderPlaylist() {
+    const box = $('playlistBox');
+    if (!playlist.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '';
+    playlist.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'pl-item' + (idx === current ? ' active' : '');
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = `${idx + 1}. ${item.name}`;
+      const badge = document.createElement('span');
+      badge.className = 'small';
+      badge.textContent = idx === current ? 'Actual' : '';
+      row.append(name, badge);
+      row.onclick = async () => {
+        current = idx;
+        loadTrack();
+        try {
+          await music.play();
+          updatePlayingUI();
+        } catch {
+          say('Pulsa Reproducir para iniciar esta pista.');
+        }
+      };
+      box.appendChild(row);
+    });
+  }
+
+  function updatePlayingUI() {
+    if (activeAdIndex >= 0) {
+      $('state').textContent = `ANUNCIO ${activeAdIndex + 1} EN CURSO`;
+      $('statusRow').classList.add('ducked');
+      $('duckBadge').hidden = !musicWasPlaying;
+      setConn(`ANUNCIO ${activeAdIndex + 1}`, 'ad');
+    } else if (!music.paused && music.src) {
+      $('state').textContent = 'MÚSICA REPRODUCIÉNDOSE';
+      $('statusRow').classList.remove('ducked');
+      $('duckBadge').hidden = true;
+      setConn('MÚSICA ACTIVA', 'playing');
+    } else {
+      $('state').textContent = music.src ? 'MÚSICA PAUSADA' : 'MÚSICA DETENIDA';
+      $('statusRow').classList.remove('ducked');
+      $('duckBadge').hidden = true;
+      setConn('LISTA');
+    }
+  }
+
+  function loadTrack() {
+    if (!playlist.length) return;
+    music.src = playlist[current].url;
+    $('trackName').textContent = playlist[current].name;
+    $('trackCount').textContent = `Pista ${current + 1} de ${playlist.length}`;
+    updateSeekVisual(0);
+    seekBar.disabled = true;
+    $('curTime').textContent = '0:00';
+    $('durTime').textContent = '0:00';
+    renderPlaylist();
+  }
+
+  // Seek bar interactions (mouse + touch)
+  music.addEventListener('loadedmetadata', () => {
+    if (Number.isFinite(music.duration) && music.duration > 0) {
+      seekBar.disabled = false;
+      $('durTime').textContent = fmtTime(music.duration);
+    } else {
+      seekBar.disabled = true;
+      $('durTime').textContent = 'EN VIVO';
+    }
+  });
+
+  music.addEventListener('timeupdate', () => {
+    if (isSeeking) return;
+    if (!music.duration || !Number.isFinite(music.duration)) return;
+    const pct = (music.currentTime / music.duration) * 100;
+    updateSeekVisual(pct);
+    $('curTime').textContent = fmtTime(music.currentTime);
+    $('durTime').textContent = fmtTime(music.duration);
+  });
+
+  function startSeek() { isSeeking = true; }
+  function moveSeek() {
+    if (!music.duration || !Number.isFinite(music.duration)) return;
+    const pct = Number(seekBar.value);
+    updateSeekVisual(pct);
+    const previewTime = (pct / 100) * music.duration;
+    $('curTime').textContent = fmtTime(previewTime);
+  }
+  function endSeek() {
+    if (music.duration && Number.isFinite(music.duration)) {
+      music.currentTime = (Number(seekBar.value) / 100) * music.duration;
+    }
+    isSeeking = false;
+  }
+
+  seekBar.addEventListener('pointerdown', startSeek);
+  seekBar.addEventListener('touchstart', startSeek, { passive: true });
+  seekBar.addEventListener('mousedown', startSeek);
+  seekBar.addEventListener('input', moveSeek);
+  seekBar.addEventListener('change', endSeek);
+  seekBar.addEventListener('pointerup', endSeek);
+  seekBar.addEventListener('touchend', endSeek);
+  seekBar.addEventListener('mouseup', endSeek);
+
+  // Skip -10s / +10s
+  function skipBy(seconds) {
+    if (!music.src || !Number.isFinite(music.duration) || music.duration <= 0) return;
+    const next = Math.max(0, Math.min(music.duration - 0.1, music.currentTime + seconds));
+    music.currentTime = next;
+    updateSeekVisual((next / music.duration) * 100);
+    $('curTime').textContent = fmtTime(next);
+  }
+  $('rwBtn').onclick = () => skipBy(-10);
+  $('ffBtn').onclick = () => skipBy(10);
+
+  $('musicFiles').onchange = e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    playlist.forEach(p => { if (p.isLocal) URL.revokeObjectURL(p.url); });
+    playlist = files.map(f => ({ name: f.name, url: URL.createObjectURL(f), isLocal: true }));
+    current = 0;
+    loadTrack();
+    say(`${playlist.length} pista(s) cargada(s). Pulsa Reproducir.`);
+  };
+
+  $('addStreamBtn').onclick = () => {
+    const raw = $('streamUrl').value.trim();
+    if (!raw) { say('Pega una URL directa de MP3 o radio.'); return; }
+    const url = driveDirect(raw);
+    playlist.push({ name: 'Stream: ' + raw.slice(0, 40), url, isLocal: false });
+    current = playlist.length - 1;
+    loadTrack();
+    say('Enlace cargado. Pulsa Reproducir.');
+  };
+
+  $('playBtn').onclick = async () => {
+    if (!playlist.length) { say('Primero selecciona uno o más archivos de música.'); return; }
+    try {
+      await music.play();
+      updatePlayingUI();
+      say('Música en reproducción.');
+    } catch {
+      say('No se pudo reproducir. Revisa el archivo o pulsa nuevamente.');
+    }
+  };
+
+  $('pauseBtn').onclick = () => { music.pause(); updatePlayingUI(); say('Música pausada.'); };
+
+  function nextIndex() {
+    if (playlist.length <= 1) return 0;
+    if (!shuffle) return (current + 1) % playlist.length;
+    let n = current;
+    while (n === current) n = Math.floor(Math.random() * playlist.length);
+    return n;
+  }
+
+  $('nextBtn').onclick = async () => {
+    if (!playlist.length) return;
+    current = nextIndex();
+    loadTrack();
+    try { await music.play(); updatePlayingUI(); } catch { say('Pista siguiente lista.'); }
+  };
+
+  $('prevBtn').onclick = async () => {
+    if (!playlist.length) return;
+    current = (current - 1 + playlist.length) % playlist.length;
+    loadTrack();
+    try { await music.play(); updatePlayingUI(); } catch { say('Pista anterior lista.'); }
+  };
+
+  $('shuffleBtn').onclick = () => {
+    shuffle = !shuffle;
+    $('shuffleBtn').textContent = `🔀 Aleatorio: ${shuffle ? 'ON' : 'OFF'}`;
+  };
+
+  music.addEventListener('ended', async () => {
+    if (!playlist.length) return;
+    current = nextIndex();
+    loadTrack();
+    try { await music.play(); updatePlayingUI(); } catch { updatePlayingUI(); }
+  });
+
+  $('musicVolume').oninput = e => {
+    targetVolume = Number(e.target.value) / 100;
+    $('musicVolText').textContent = e.target.value + '%';
+    localStorage.setItem('bataVol', targetVolume);
+    if (activeAdIndex === -1) music.volume = targetVolume;
+  };
+
+  $('duckLevel').oninput = e => {
+    duckRatio = Number(e.target.value) / 100;
+    $('duckLevelText').textContent = e.target.value + '%';
+    localStorage.setItem('bataDuck', duckRatio);
+  };
+
+  function renderAds() {
+    const root = $('ads');
+    root.innerHTML = '';
+    adTitles.forEach((info, i) => {
+      const box = document.createElement('div');
+      box.className = 'ad' + (activeAdIndex === i ? ' playing' : '');
+      box.id = 'adBox' + i;
+
+      const head = document.createElement('div');
+      head.className = 'adhead';
+      const strong = document.createElement('strong');
+      strong.textContent = info[0];
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = `TECLA ${i + 1}`;
+      head.append(strong, tag);
+      box.append(head);
+
+      const desc = document.createElement('div');
+      desc.className = 'small';
+      desc.textContent = info[1];
+      box.append(desc);
+
+      const fl = document.createElement('label');
+      fl.textContent = 'Subir MP3 del anuncio';
+      box.append(fl);
+      const file = document.createElement('input');
+      file.type = 'file';
+      file.accept = 'audio/*';
+      file.onchange = () => {
+        if (file.files[0]) {
+          if (adFiles[i]) URL.revokeObjectURL(adFiles[i]);
+          adFiles[i] = URL.createObjectURL(file.files[0]);
+          localStorage.removeItem('bataAd' + i);
+          say(`${info[0]} cargado desde este equipo.`);
+        }
+      };
+      box.append(file);
+
+      const ul = document.createElement('label');
+      ul.textContent = 'O enlace directo / Google Drive';
+      box.append(ul);
+      const input = document.createElement('input');
+      input.type = 'url';
+      input.id = 'adUrl' + i;
+      input.placeholder = 'https://... o enlace de Drive';
+      input.value = localStorage.getItem('bataAd' + i) || '';
+      input.onchange = () => {
+        localStorage.setItem('bataAd' + i, input.value.trim());
+        adFiles[i] = null;
+        say(`Enlace guardado para ${info[0]}.`);
+      };
+      box.append(input);
+
+      const btn = document.createElement('button');
+      btn.className = i === 1 ? 'primary' : 'green';
+      btn.textContent = `▶ Reproducir anuncio ${i + 1}`;
+      btn.onclick = () => playAd(i);
+      box.append(btn);
+
+      root.append(box);
+    });
+  }
+
+  function highlightAd(idx) {
+    for (let i = 0; i < adTitles.length; i++) {
+      const el = $('adBox' + i);
+      if (el) el.classList.toggle('playing', i === idx);
+    }
+  }
+
+  async function playAd(i) {
+    const urlInput = $('adUrl' + i)?.value || localStorage.getItem('bataAd' + i) || '';
+    const src = adFiles[i] || driveDirect(urlInput);
+    if (!src) {
+      say(`Primero sube un MP3 o pega un enlace para el Anuncio ${i + 1}.`);
+      return;
+    }
+
+    if (activeAdIndex === -1) {
+      musicWasPlaying = !music.paused && !!music.src;
+    }
+
+    activeAdIndex = i;
+    highlightAd(i);
+    updatePlayingUI();
+
+    if (musicWasPlaying) {
+      await fadeVolume(targetVolume * duckRatio, 400);
+    }
+
+    commercial.pause();
+    commercial.src = src;
+    commercial.currentTime = 0;
+    try {
+      await commercial.play();
+      say(`Reproduciendo ${adTitles[i][0]} (música atenuada al ${Math.round(duckRatio * 100)}%).`);
+    } catch {
+      await finishAd(true);
+      say(`No se pudo reproducir el Anuncio ${i + 1}. Sube el archivo MP3 directamente.`);
+    }
+  }
+
+  async function finishAd(silent = false) {
+    commercial.pause();
+    const shouldRestore = musicWasPlaying;
+    activeAdIndex = -1;
+    musicWasPlaying = false;
+    highlightAd(-1);
+    updatePlayingUI();
+    if (shouldRestore) {
+      await fadeVolume(targetVolume, 600);
+      if (!silent) say('Anuncio terminado. Música restaurada a su volumen normal.');
+    } else if (!silent) {
+      say('Anuncio terminado.');
+    }
+  }
+
+  commercial.addEventListener('ended', () => finishAd(false));
+  commercial.addEventListener('error', () => {
+    if (activeAdIndex !== -1) {
+      finishAd(true);
+      say('Error al cargar el audio del anuncio. Usa un MP3 local para evitar bloqueos.');
+    }
+  });
+
+  $('stopAdBtn').onclick = () => {
+    if (activeAdIndex === -1) return;
+    commercial.currentTime = 0;
+    finishAd(false);
+  };
+
+  $('stopAllBtn').onclick = () => {
+    commercial.pause();
+    commercial.currentTime = 0;
+    music.pause();
+    activeAdIndex = -1;
+    musicWasPlaying = false;
+    music.volume = targetVolume;
+    highlightAd(-1);
+    updatePlayingUI();
+    say('Reproducción detenida.');
+  };
+
+  // Automation timer
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    $('toggleAutoBtn').textContent = '⏱ Activar automático';
+    $('autoStatus').textContent = 'Desactivado';
+  }
+  $('toggleAutoBtn').onclick = () => {
+    if (autoTimer) { stopAuto(); return; }
+    const mins = Math.max(1, Number($('autoInterval').value) || 20);
+    $('toggleAutoBtn').textContent = '■ Detener automático';
+    $('autoStatus').textContent = `Activo cada ${mins} min`;
+    autoTimer = setInterval(() => {
+      if (music.paused || activeAdIndex !== -1) return;
+      const mode = $('autoAdSelect').value;
+      if (mode === 'rotate') {
+        playAd(autoNextIndex % adTitles.length);
+        autoNextIndex++;
+      } else {
+        playAd(Number(mode));
+      }
+    }, mins * 60 * 1000);
+    say(`Automatización activada: sonará un anuncio cada ${mins} min mientras haya música.`);
+  };
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key === '1') playAd(0);
+    else if (e.key === '2') playAd(1);
+    else if (e.key === '3') playAd(2);
+    else if (e.key === 'ArrowLeft') skipBy(-10);
+    else if (e.key === 'ArrowRight') skipBy(10);
+    else if (e.key === 'Escape' && activeAdIndex !== -1) finishAd(false);
+    else if (e.code === 'Space') {
+      e.preventDefault();
+      if (music.paused) $('playBtn').click();
+      else $('pauseBtn').click();
+    }
+  });
+
+  updateSeekVisual(0);
+  renderAds();
+  updatePlayingUI();
+})();
+</script>
+</body>
+</html>
